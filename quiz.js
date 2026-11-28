@@ -1,7 +1,7 @@
 /* Générateur de QCM : une question à la fois, réponse immédiate, renvoi au cours. */
 "use strict";
 
-const PDF_URL = "Droit%20administratif%20global%20(avec%20index).pdf";
+const PDF_URL = window.QUIZ_PDF_URL || "Droit%20administratif%20global%20(avec%20index).pdf";
 const LETTRES = ["A", "B", "C", "D"];
 
 const state = {
@@ -31,6 +31,9 @@ function bestKey(theme) {
 
 function renvoiHTML(item) {
   let out = "";
+  if (item.ref) {
+    out += '<p class="renvoi ref">' + escapeHTML(item.ref) + "</p>";
+  }
   if (item.r) {
     const page = item.pg || item.p;
     let html = "Renvoi au cours : " + escapeHTML(item.r);
@@ -57,9 +60,9 @@ async function init(dataset, file) {
   const res = await fetch(file);
   state.data = await res.json();
   const sel = $("theme");
-  const items = dataset === "qcm" ? state.data.qcm : state.data.juris;
-  const groupKey = dataset === "qcm" ? "t" : "p";
-  const labels = dataset === "qcm" ? state.data.themes : state.data.parties;
+  const items = dataset === "juris" ? state.data.juris : state.data.qcm;
+  const groupKey = dataset === "juris" ? "p" : "t";
+  const labels = dataset === "juris" ? state.data.parties : state.data.themes;
   for (const [k, name] of Object.entries(labels)) {
     const n = items.filter(x => String(x[groupKey]) === String(k)).length;
     const opt = document.createElement("option");
@@ -74,8 +77,8 @@ async function init(dataset, file) {
 }
 
 function themePool(k) {
-  const items = state.dataset === "qcm" ? state.data.qcm : state.data.juris;
-  const groupKey = state.dataset === "qcm" ? "t" : "p";
+  const items = state.dataset === "juris" ? state.data.juris : state.data.qcm;
+  const groupKey = state.dataset === "juris" ? "p" : "t";
   if (k === "all") return items.slice();
   return items.filter(x => String(x[groupKey]) === String(k));
 }
@@ -195,7 +198,7 @@ function fin() {
 function afficherMeilleurs() {
   const zone = $("records");
   zone.innerHTML = "";
-  const labels = state.dataset === "qcm" ? state.data.themes : state.data.parties;
+  const labels = state.dataset === "juris" ? state.data.parties : state.data.themes;
   let lignes = 0;
   for (const [k, name] of Object.entries(labels)) {
     const v = localStorage.getItem(bestKey(k));
